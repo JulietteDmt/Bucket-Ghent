@@ -1112,6 +1112,12 @@ nav.tabs button:not([aria-selected="true"]):hover .tl{background:color-mix(in sr
 .caldl .agdl{background:#fbf1ea;color:#8a4a2e}
 .caldl .agdl.urgent{background:#f2c4ae;color:#6e3420}
 .caldl .linkbtn{align-self:flex-start;margin-top:4px}
+.mapbtn{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.mapbtn small{display:inline-block;margin-left:4px;font-size:11px;font-weight:700;color:#fff;background:var(--teal);border-radius:999px;padding:1px 8px;vertical-align:1px}
+.mapbtn.on small{background:var(--accent)}
+.mapbox{margin-top:10px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line);max-width:640px}
+.mapbox iframe{display:block;width:100%;height:260px;border:0}
+.mapbox a{display:block;padding:8px 12px;font-size:13px;font-weight:600;text-decoration:none;background:var(--surface);color:var(--teal-d,#3f7c77)}
 </style>
 
 <div class="wrap">
@@ -3709,10 +3715,11 @@ function card(it, dateLabel){
     </div>
     <div class="meta">
       <span class="when">${esc(dateLabel||whenText(it))}</span>
-      ${it.where?`<span>📍 ${esc(it.where)}</span>`:""}
+      ${it.where?(/online|virtueel|digitaal/i.test(it.where)?`<span>📍 ${esc(it.where)}</span>`:`<span class="maplink"><button type="button" class="mapbtn" data-map="${esc(it.id)}">📍 ${esc(it.where)} <small>kaart</small></button></span>`):""}
       ${it.price&&!/niet vermeld/i.test(it.price)?`<span><b>${esc(it.price)}</b></span>`:""}
       ${it.veg==="100"?`<span>🌱 100% veggie/vegan</span>`:it.veg==="opt"?`<span>🌱 veggie-opties</span>`:""}${it.meat?`<span>🍖 vlees</span>`:""}
     </div>
+    <div class="mapbox" id="map-${esc(it.id)}" hidden></div>
     ${it.cat==="food"?rateHtml(it):""}
     ${deadlineBadge(it)}
     ${it.desc?`<p class="desc">${esc(it.desc)}</p>`:""}
@@ -3731,6 +3738,9 @@ function card(it, dateLabel){
 
 const isSpecSport=i=>!i.sched&&!i.when.weekly&&!i.when.always&&!i.when.expect&&!!(i.when.once||i.when.dates);
 const priceTag=e=>{const p=String(e.price||"");if(/gratis|free|gratuit/i.test(p)&&!/€\s*\d/.test(p.split(/gratis|free/i)[0]))return "Gratis";const m=p.match(/€\s?\d+(?:[.,]\d{1,2})?/);if(m)return m[0].replace(/\s/,"");if(/gratis|free/i.test(p))return "Gratis";return "";};
+
+const mapQ=it=>{let w=String(it.where||"").replace(/\(.*?\)/g,"").split(/;| of /)[0].trim();if(!/gent|ghent|merelbeke|gentbrugge|ledeberg|zwijnaarde|mariakerke|wondelgem|drongen|sint-amandsberg|oostakker|evergem|deinze|aalter|brussel|antwerpen|leuven|zottegem|brakel|kortrijk|hasselt|luik|li[eè]ge|bergen|mons|wetteren|louvain|parijs|paris|budapest|nederland|frankrijk|duitsland/i.test(w))w+=", Gent";return w;};
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-map]");if(!b)return;ev.preventDefault();ev.stopPropagation();const it=ITEMS.find(i=>i.id===b.dataset.map);const box=document.getElementById("map-"+b.dataset.map);if(!it||!box)return;if(!box.hidden){box.hidden=true;box.innerHTML="";b.classList.remove("on");return;}const q=encodeURIComponent(mapQ(it));box.innerHTML=`<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=${q}&z=15&output=embed" title="Kaart"></iframe><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">Open in Google Maps ↗</a>`;box.hidden=false;b.classList.add("on");},true);
 function renderCal(){
   const rank=e=>{const w=e.when; if(w.once&&!w.to) return 0; if(w.dates) return 1; if(w.once&&w.to) return (parse(w.to)-parse(w.once))/86400000>3?4:1; return 3;};
   const tmin=e=>{const m=String(e.when.time||"").match(/(\d{1,2})[:.u](\d{2})/); return m?(+m[1])*60+(+m[2]):-1;};
