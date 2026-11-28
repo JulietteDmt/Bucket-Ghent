@@ -1118,6 +1118,14 @@ nav.tabs button:not([aria-selected="true"]):hover .tl{background:color-mix(in sr
 .mapbox{margin-top:10px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line);max-width:640px}
 .mapbox iframe{display:block;width:100%;height:260px;border:0}
 .mapbox a{display:block;padding:8px 12px;font-size:13px;font-weight:600;text-decoration:none;background:var(--surface);color:var(--teal-d,#3f7c77)}
+/* logo bovenaan, navigatie op een eigen rij eronder */
+.topbar{grid-template-columns:1fr auto!important;row-gap:14px!important;padding:18px 0 12px!important}
+.topbar .logo{grid-column:1;grid-row:1;justify-self:start}
+.topbar .tb-right{grid-column:2;grid-row:1}
+.topbar nav.tabs{grid-column:1/-1!important;grid-row:2!important;justify-content:flex-start!important;display:flex!important;gap:clamp(6px,1.6vw,22px)!important;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding-top:12px}
+.lg-pill{font-size:17px;padding:8px 20px 8px 11px}
+.lg-pill svg{width:30px!important;height:30px!important}
+@media (max-width:640px){.topbar nav.tabs{display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:2px!important}}
 </style>
 
 <div class="wrap">
