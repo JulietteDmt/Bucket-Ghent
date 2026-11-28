@@ -1071,6 +1071,20 @@ h1 em,h2 em,h3 em,h4 em,.dsc-sec h2 em,.bk-sec em,.spl-h em,.agcol h4 em,.dsc-he
 .audl{margin:4px 0 0;font-size:13.5px;color:var(--ink);display:flex;gap:6px;align-items:baseline}
 .audl span{font-family:var(--serif);font-style:italic;color:var(--rosedeep);font-size:16px}
 .aud{display:none}
+/* Deze week compacter */
+.band{padding:clamp(16px,2.2vw,26px) clamp(16px,2.4vw,30px)!important;margin:26px 0!important}
+.band .dsc-sec{margin:0 4px 12px!important}
+.band .dsc-sec h2{font-size:clamp(24px,3vw,34px)!important}
+.dsc-week{grid-auto-columns:minmax(190px,215px)!important;gap:10px!important}
+.dsc-ev{min-height:138px!important;padding:13px!important;gap:6px!important;border-radius:14px!important}
+.dsc-ev .dd b{font-size:36px!important}
+.dsc-ev .et{font-size:15px!important}
+.dsc-ev::after{top:11px!important;right:13px!important;font-size:16px!important}
+/* Ateliers als hoge tegel: foto niet meer zo ingezoomd */
+.bt.tall{grid-column:span 1;grid-row:span 2}
+.bt.tall img{object-position:50% 35%}
+.bt.tall .bh{font-family:var(--serif)!important;font-style:italic!important;font-weight:400!important;font-size:clamp(34px,3.4vw,46px)!important}
+.bt.tall .bs{display:block}
 </style>
 
 <div class="wrap">
@@ -3869,7 +3883,7 @@ function renderIdee(){
   const dlUp=ITEMS.filter(i=>i.deadline&&i.deadline.date&&parse(i.deadline.date)>=TODAY).sort((a,b)=>a.deadline.date.localeCompare(b.deadline.date));
   const inDays=d=>{const n=Math.round((parse(d)-TODAY)/86400000);return n===0?"vandaag":n===1?"morgen":"over "+n+" dagen";};
   const BORDER=[];
-  const BSIZE={art:"big",run:"wide",ver:"wide"};
+  const BSIZE={art:"tall",run:"wide",ver:"wide",corp:"wide"};
   const cats=CATS.slice().sort((x,y)=>{const a=BORDER.indexOf(x.id),b=BORDER.indexOf(y.id);return (a<0?99:a)-(b<0?99:b);});
   const heroPh=HERO_BG;
   $view.innerHTML=`
