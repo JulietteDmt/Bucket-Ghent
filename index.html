@@ -1049,6 +1049,18 @@ h1 em,h2 em,h3 em,h4 em,.dsc-sec h2 em,.bk-sec em,.spl-h em,.agcol h4 em,.dsc-he
 .lg-pill b{font-weight:600!important;letter-spacing:-.02em!important}
 .lg-pill span{font-size:18px}
 .dsc-hero.cv>img{display:block!important;opacity:.32!important;filter:saturate(.85) blur(.5px)!important;mix-blend-mode:soft-light!important;object-position:50% 60%}
+/* prijs-ballonnetje */
+.ptag{display:inline-block;justify-self:end;transform:rotate(-7deg);background:#f2c4ae;color:#6e3420;font-family:var(--body);font-weight:700;font-size:12.5px;padding:4px 11px;border-radius:999px;white-space:nowrap;box-shadow:0 3px 8px -4px rgba(110,52,32,.45)}
+.ptag.free{background:#5f9f99;color:#fff;box-shadow:0 3px 8px -4px rgba(40,80,76,.5)}
+.dsc-ev{position:relative}
+.ptag-ev{position:absolute;right:12px;bottom:12px}
+.dsc-ev .ew{padding-right:70px}
+/* geen zijbalk: meer plaats */
+.sidenav{display:none!important}
+@media (min-width:960px){.layout{display:block!important}.wrap{max-width:1240px}}
+/* categoriekleuren in het palet: petrol, oranje, geel, roos */
+:root,:root[data-theme="dark"]{--c1:#5f9f99;--c2:#c8552d;--c5:#b9973a;--c7:#3f7c77;--c8:#e07f78;--c9:#eda24e;--c15:#a85a68;--c10:#c96d8c;--c13:#ec7a4a;--c12:#d494a1;--c11:#79aea8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c1:#5f9f99;--c2:#c8552d;--c5:#b9973a;--c7:#3f7c77;--c8:#e07f78;--c9:#eda24e;--c15:#a85a68;--c10:#c96d8c;--c13:#ec7a4a;--c12:#d494a1;--c11:#79aea8}}
 </style>
 
 <div class="wrap">
@@ -3656,6 +3668,7 @@ function card(it, dateLabel){
 }
 
 const isSpecSport=i=>!i.sched&&!i.when.weekly&&!i.when.always&&!i.when.expect&&!!(i.when.once||i.when.dates);
+const priceTag=e=>{const p=String(e.price||"");if(/gratis|free|gratuit/i.test(p)&&!/€\s*\d/.test(p.split(/gratis|free/i)[0]))return "Gratis";const m=p.match(/€\s?\d+(?:[.,]\d{1,2})?/);if(m)return m[0].replace(/\s/,"");if(/gratis|free/i.test(p))return "Gratis";return "";};
 function renderCal(){
   const rank=e=>{const w=e.when; if(w.once&&!w.to) return 0; if(w.dates) return 1; if(w.once&&w.to) return (parse(w.to)-parse(w.once))/86400000>3?4:1; return 3;};
   const tmin=e=>{const m=String(e.when.time||"").match(/(\d{1,2})[:.u](\d{2})/); return m?(+m[1])*60+(+m[2]):-1;};
@@ -3663,7 +3676,7 @@ function renderCal(){
   const m=state.month, y=m.getFullYear(), mo=m.getMonth(), mode=state.calMode||"maand";
   const first=new Date(y,mo,1); const start=new Date(first); start.setDate(1-((first.getDay()+6)%7));
   const tStr=e=>{const m=tmin(e); return m<0?"Hele dag":String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");};
-  const agRow=(e,d,lbl)=>{const c=catById[e.cat]; return `<details class="agr" style="--cc:var(${c.c})"><summary><span class="agt">${esc(lbl||tStr(e))}</span><span class="agm"><span class="agc">${esc(c.name)}</span><b>${esc(e.title)}</b><small>${e.where?esc(e.where):""}</small></span><span class="agx" aria-hidden="true">↗</span></summary>${card(e, fmt(d)+(e.when.time?" · "+e.when.time:""))}</details>`;};
+  const agRow=(e,d,lbl)=>{const c=catById[e.cat]; return `<details class="agr" style="--cc:var(${c.c})"><summary><span class="agt">${esc(lbl||tStr(e))}</span><span class="agm"><span class="agc">${esc(c.name)}</span><b>${esc(e.title)}</b><small>${e.where?esc(e.where):""}</small></span>${priceTag(e)?`<span class="ptag${priceTag(e)==="Gratis"?" free":""}">${esc(priceTag(e))}</span>`:`<span class="agx" aria-hidden="true">↗</span>`}</summary>${card(e, fmt(d)+(e.when.time?" · "+e.when.time:""))}</details>`;};
   let cells="";
   for(let i=0;i<42;i++){
     const d=new Date(start); d.setDate(start.getDate()+i);
@@ -3869,7 +3882,7 @@ function renderIdee(){
     ${weekShow.length?`<section class="band band-orange"><div class="dsc-sec"><h2>Deze <em>week</em><small>${week.length}</small></h2><button class="linkbtn" data-view-go="cal">Alles in de kalender →</button></div>
     <div class="dsc-week">${weekShow.map(([d,i])=>{const c=catById[i.cat];return `<button class="dsc-ev" data-goto="${i.id}" style="--cc:var(${c.c})">
       <span class="dd"><b>${d.getDate()}</b><span>${DOW[d.getDay()]} · ${MON[d.getMonth()].slice(0,3)}${i.when.time?" · "+esc(String(i.when.time).split(/[ (,–-]/)[0]):""}</span></span>
-      <span class="ec">${esc(c.name)}</span><span class="et">${esc(i.title)}</span><span class="ew">${esc(i.where||"")}</span></button>`;}).join("")}</div></section>`:""}
+      <span class="ec">${esc(c.name)}</span><span class="et">${esc(i.title)}</span>${priceTag(i)?`<span class="ptag ptag-ev${priceTag(i)==="Gratis"?" free":""}">${esc(priceTag(i))}</span>`:""}<span class="ew">${esc(i.where||"")}</span></button>`;}).join("")}</div></section>`:""}
 
     <div class="dsc-sec"><h2>Alle <em>onderdelen</em><small>${cats.length}</small></h2><button class="linkbtn" data-view-go="cat">Lijstweergave →</button></div>
     <div class="bento">${cats.map((c,ix)=>{const ph=catPhoto(c.id),nx=next(c),n=cnt(c);return `<button class="bt ${BSIZE[c.id]||""}" data-goc="${c.id}" style="--cc:var(${c.c})">
